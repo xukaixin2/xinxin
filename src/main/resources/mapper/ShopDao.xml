@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.demo.dao.ShopDao">  <!--指定mapper对应的dao,这样mapper就会实现dao对应的方法-->
+    <select id="queryShop" resultType="org.example.demo.entity.Shop"><!--编写sql语句-->
+        SELECT shop_id, shop_name, address AS shop_address, phone AS shop_phone,
+        area_id, status AS shop_status, create_time, last_edit_time
+        FROM tb_shop
+        ORDER BY area_id
+        DESC
+    </select>
+    <select id="queryShopById" resultType="org.example.demo.entity.Shop">
+        SELECT shop_id, shop_name, address AS shop_address, phone AS shop_phone,
+        area_id, status AS shop_status, create_time, last_edit_time
+        FROM tb_shop
+        WHERE
+        shop_id=#{shopId}
+    </select>
+    <select id="queryShopByName" resultType="org.example.demo.entity.Shop">
+        SELECT shop_id, shop_name, address AS shop_address, phone AS shop_phone,
+        area_id, status AS shop_status, create_time, last_edit_time
+        FROM tb_shop
+        WHERE
+        shop_name=#{shopName}
+    </select>
+    <select id="queryShopByAreaId" resultType="org.example.demo.entity.Shop">
+        SELECT shop_id, shop_name, address AS shop_address, phone AS shop_phone,
+        area_id, status AS shop_status, create_time, last_edit_time
+        FROM tb_shop
+        WHERE
+        area_id=#{areaId}
+    </select>
+    <insert id="insertShop" useGeneratedKeys="true" keyProperty="shopId"
+            keyColumn="shop_id" parameterType="org.example.demo.entity.Shop">
+        INSERT INTO
+        tb_shop(shop_name,address,phone,
+        area_id,status,create_time,last_edit_time)
+        VALUES
+        (#{shopName},#{shopAddress},#{shopPhone},
+        #{areaId},#{shopStatus},#{createTime},#{lastEditTime})
+    </insert>
+    <delete id="deleteShopByAreaId">
+        DELETE FROM
+        tb_shop
+        WHERE
+        area_id = #{areaId}
+    </delete>
+    <update id="updateShop" parameterType="org.example.demo.entity.Shop">
+        update tb_shop
+        <set>
+            <if test="shopName != null">shop_name=#{shopName},</if>
+            <if test="shopAddress != null">address=#{shopAddress},</if>
+            <if test="shopPhone != null">phone=#{shopPhone},</if>
+            <if test="shopStatus != null">status=#{shopStatus},</if>
+            <if test="lastEditTime != null">last_edit_time=#{lastEditTime}</if>
+        </set>
+        where shop_id=#{shopId}
+    </update>
+    <delete id="deleteShop">
+        DELETE FROM
+        tb_shop
+        WHERE
+        shop_id =
+        #{shopId}
+    </delete>
+</mapper>

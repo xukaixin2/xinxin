@@ -1,0 +1,16 @@
+package org.example.demo.dao;
+
+import org.example.demo.entity.Item;
+
+import java.util.List;
+
+public interface ItemDao {
+    List<Item> queryItem();//列出所有物品
+    int insertItem(Item item);
+    Item queryItemById(int itemId);
+    List<Item> queryItemByItemId(int itemId);
+    Item queryItemByName(String itemName);
+    int deleteItem(int itemId);
+    int updateItem(Item item);
+
+}
