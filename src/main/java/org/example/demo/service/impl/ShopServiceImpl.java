@@ -1,5 +1,6 @@
 package org.example.demo.service.impl;
 
+import org.example.demo.dao.ItemDao;
 import org.example.demo.dao.ShopDao;
 import org.example.demo.entity.Shop;
 import org.example.demo.service.ShopService;
@@ -13,6 +14,8 @@ import java.util.List;
 public class ShopServiceImpl implements ShopService {
     @Autowired
     private ShopDao shopDao;
+    @Autowired
+    private ItemDao itemDao;
     @Override
     public List<Shop> getShopList() {
         return shopDao.queryShop();
@@ -83,6 +86,7 @@ public class ShopServiceImpl implements ShopService {
     public boolean deleteShop(int shopId) {
         if(shopId>0){
             try{
+                itemDao.deleteItemByItemId(shopId);
                 int effectNum = shopDao.deleteShop(shopId);
                 if(effectNum>0){
                     return  true;

@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -38,14 +39,48 @@ public class ItemServiceImpl implements ItemService {
         return false;
     }
 
+
     @Override
-    public boolean deleteItem(Item item) {
-        return false;
+    public boolean deleteItem(int itemId) {
+        if(itemId>0){
+            try {
+                int effectNum = itemDao.deleteItem(itemId);
+                if(effectNum>0)
+                {
+                    return  true;
+                }else {
+                    throw new RuntimeException("删除失败");
+                }
+            }
+            catch (Exception e){
+                throw new RuntimeException("");
+            }
+        }
+        else {
+            throw new RuntimeException("");
+        }
     }
 
     @Transactional
     @Override
     public boolean modifyItem(Item item){
-        return false;
+        if(item.getItemId()!=null&&item.getItemId()>0){
+            item.setLastEditDate(new Date());
+            try {
+                int effectNum = itemDao.updateItem(item);
+                if(effectNum>0)
+                {
+                    return  true;
+                }else {
+                    throw new RuntimeException("");
+                }
+            }
+            catch (Exception e){
+                throw new RuntimeException("");
+            }
+        }
+        else {
+            throw new RuntimeException("");
+        }
     }
 }

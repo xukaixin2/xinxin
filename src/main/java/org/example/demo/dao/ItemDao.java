@@ -12,5 +12,5 @@ public interface ItemDao {
     Item queryItemByName(String itemName);
     int deleteItem(int itemId);
     int updateItem(Item item);
-
+    int deleteItemByItemId(int itemId);
 }

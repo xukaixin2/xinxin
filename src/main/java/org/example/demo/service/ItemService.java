@@ -10,7 +10,7 @@ public interface ItemService {
     Item getItemById(int itemId);
     Item getItemByName(String itemName);
     boolean addItem(Item item);
-    boolean deleteItem(Item item);
+    boolean deleteItem(int itemId);
     boolean modifyItem(Item item);
 
 }
