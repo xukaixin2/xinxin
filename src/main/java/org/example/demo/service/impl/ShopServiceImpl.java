@@ -83,23 +83,28 @@ public class ShopServiceImpl implements ShopService {
         }
     }
     @Override
-    public boolean deleteShop(int shopId) {
+    public boolean deleteShop(int shopId)
+    {
         if(shopId>0){
             try{
                 itemDao.deleteItemByItemId(shopId);
                 int effectNum = shopDao.deleteShop(shopId);
-                if(effectNum>0){
+                if(effectNum>0)
+                {
                     return  true;
-                }else {
+                }else
+                {
                     throw new RuntimeException("删除商店信息失败");
                 }
 
-            } catch (Exception e) {
+            } catch (Exception e)
+            {
                 throw new RuntimeException("删除商店信息失败"+e.toString());
             }
 
         }
-        else {
+        else
+        {
             throw new RuntimeException("商店ID信息不能为空");
         }
     }
