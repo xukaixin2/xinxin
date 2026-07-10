@@ -2,6 +2,8 @@ package org.example.demo.web;
 
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.databind.JsonMappingException;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import org.example.demo.entity.Shop;
 import org.example.demo.service.ShopService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,15 +24,27 @@ public class ShopController {
     private ShopService shopService;
 
     @RequestMapping(value = "/listshop", method = RequestMethod.GET)
-    private Map<String, Object> listShop(Integer areaId) {
+    private Map<String, Object> listShop(Integer areaId, Integer pageNum, Integer pageSize) {
         Map<String, Object> modelMap = new HashMap<>();
+        if (pageNum != null && pageSize != null) {
+            PageHelper.startPage(pageNum, pageSize);
+        }
         List<Shop> list;
         if (areaId != null && areaId > 0) {
             list = shopService.getShopListByAreaId(areaId);
         } else {
             list = shopService.getShopList();
         }
-        modelMap.put("shopList", list);
+        if (pageNum != null && pageSize != null) {
+            PageInfo<Shop> pageInfo = new PageInfo<>(list);
+            modelMap.put("shopList", list);
+            modelMap.put("total", pageInfo.getTotal());
+            modelMap.put("pageNum", pageInfo.getPageNum());
+            modelMap.put("pageSize", pageInfo.getPageSize());
+            modelMap.put("pages", pageInfo.getPages());
+        } else {
+            modelMap.put("shopList", list);
+        }
         return modelMap;
     }
 

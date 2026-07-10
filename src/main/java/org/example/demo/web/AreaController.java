@@ -2,6 +2,8 @@ package org.example.demo.web;
 
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.databind.JsonMappingException;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import org.example.demo.entity.Area;
 import org.example.demo.service.AreaService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,17 +23,27 @@ public class AreaController {
     @Autowired//调service
     private AreaService areaService;
     /**
-     * 获取所有的区域信息
+     * 获取所有的区域信息（支持分页）
      *
      * @return
      */
     @RequestMapping(value = "/listarea", method = RequestMethod.GET)
-    private Map<String, Object> listArea() {
+    private Map<String, Object> listArea(Integer pageNum, Integer pageSize) {
         Map<String, Object> modelMap = new HashMap<String, Object>();
-        List<Area> list = new ArrayList<Area>();
-        // 获取区域列表
-        list = areaService.getAreaList();
-        modelMap.put("areaList", list);
+        if (pageNum != null && pageSize != null) {
+            PageHelper.startPage(pageNum, pageSize);
+        }
+        List<Area> list = areaService.getAreaList();
+        if (pageNum != null && pageSize != null) {
+            PageInfo<Area> pageInfo = new PageInfo<>(list);
+            modelMap.put("areaList", list);
+            modelMap.put("total", pageInfo.getTotal());
+            modelMap.put("pageNum", pageInfo.getPageNum());
+            modelMap.put("pageSize", pageInfo.getPageSize());
+            modelMap.put("pages", pageInfo.getPages());
+        } else {
+            modelMap.put("areaList", list);
+        }
         return modelMap;
     }
 

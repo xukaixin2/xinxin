@@ -10,6 +10,7 @@ public interface ItemDao {
     Item queryItemById(int itemId);
     List<Item> queryItemByItemId(int itemId);
     Item queryItemByName(String itemName);
+    Item queryItemByCode(String itemCode);
     int deleteItem(int itemId);
     int updateItem(Item item);
     int deleteItemByItemId(int itemId);

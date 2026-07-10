@@ -485,7 +485,109 @@
             border-color: rgba(96,165,250,0.6);
             outline: none;
         }
+        .shop-name-link {
+            color: #a78bfa;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .shop-name-link:hover {
+            color: #c084fc;
+            text-decoration: underline;
+        }
         .shop-modal-btns {
+            margin-top: 16px;
+            text-align: right;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        /* ===== 物料弹窗 ===== */
+        .item-modal-overlay {
+            display: none; position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(4px);
+            z-index: 1100;
+            justify-content: center; align-items: center;
+        }
+        .item-modal-overlay.active { display: flex; }
+        .item-modal {
+            background: rgba(30,30,50,0.95);
+            backdrop-filter: blur(24px);
+            border-radius: 14px;
+            padding: 28px;
+            width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+        }
+        .item-modal h3 {
+            margin-bottom: 16px;
+            color: #e0e0e0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .item-modal .shop-label {
+            font-size: 12px;
+            color: rgba(96,165,250,0.7);
+            margin-bottom: 14px;
+        }
+        .item-form-row {
+            display: flex; gap: 10px; margin-bottom: 16px; align-items: flex-end;
+            padding: 14px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .item-form-row label {
+            font-size: 12px; color: rgba(255,255,255,0.4);
+            display: block; margin-bottom: 3px;
+        }
+        .item-form-row input {
+            padding: 7px 10px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 5px;
+            font-size: 13px;
+            width: 100px;
+            background: rgba(255,255,255,0.06);
+            color: #e0e0e0;
+            transition: all 0.25s;
+        }
+        .item-form-row input:focus {
+            border-color: rgba(96,165,250,0.6);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(96,165,250,0.12);
+        }
+        .item-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        .item-table th {
+            padding: 10px; text-align: left; font-size: 12px;
+            color: rgba(255,255,255,0.45); background: rgba(255,255,255,0.02);
+        }
+        .item-table td {
+            padding: 10px; font-size: 13px; color: rgba(255,255,255,0.7);
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .item-table tbody tr:hover td {
+            background: rgba(99,102,241,0.06);
+        }
+        .item-table .item-edit-row { background: rgba(99,102,241,0.08); }
+        .item-table .item-edit-row input {
+            width: 90px;
+            padding: 5px 8px;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 4px;
+            font-size: 12px;
+            background: rgba(255,255,255,0.08);
+            color: #e0e0e0;
+        }
+        .item-table .item-edit-row input:focus {
+            border-color: rgba(96,165,250,0.6);
+            outline: none;
+        }
+        .item-modal-btns {
             margin-top: 16px;
             text-align: right;
             display: flex;
@@ -649,6 +751,69 @@
     </div>
 </div>
 
+
+<!-- 物料管理弹窗 -->
+<div id="itemModal" class="item-modal-overlay">
+    <div class="item-modal">
+        <h3 id="itemModalTitle">物料管理</h3>
+        <div class="shop-label" id="itemModalShopLabel"></div>
+
+        <!-- 新增物料表单 -->
+        <div class="item-form-row">
+            <div>
+                <label>物料编码</label>
+                <input type="text" id="addItemCode" placeholder="请输入编码">
+            </div>
+            <div>
+                <label>物料名称</label>
+                <input type="text" id="addItemName" placeholder="请输入名称">
+            </div>
+            <div>
+                <button class="btn-primary" onclick="addItem()">新增物料</button>
+            </div>
+        </div>
+
+        <!-- 搜索栏 -->
+        <div class="item-form-row">
+            <div>
+                <label>搜索方式</label>
+                <select id="searchItemType" style="padding:7px 10px;border:1px solid rgba(255,255,255,0.12);border-radius:5px;font-size:13px;background:rgba(255,255,255,0.06);color:#e0e0e0;">
+                    <option value="name">按名称</option>
+                    <option value="code">按编码</option>
+                </select>
+            </div>
+            <div>
+                <label>搜索关键词</label>
+                <input type="text" id="searchItemName" placeholder="输入关键词">
+            </div>
+            <div>
+                <button class="btn-primary" onclick="searchItem()">搜索</button>
+                <button class="btn-default" onclick="loadItemList(currentItemShopId)">显示全部</button>
+            </div>
+        </div>
+
+        <!-- 物料列表 -->
+        <table class="item-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>物料编码</th>
+                    <th>物料名称</th>
+                    <th>编辑时间</th>
+                    <th>最近修改</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="itemTableBody">
+                <tr><td colspan="6" style="text-align:center;color:#999;">暂无物料</td></tr>
+            </tbody>
+        </table>
+
+        <div class="item-modal-btns">
+            <button class="btn-default" onclick="closeItemModal()">关闭</button>
+        </div>
+    </div>
+</div>
 
 <script>
     const BASE_URL = '/demo/superadmin';
@@ -836,7 +1001,7 @@
                     list.forEach(s => {
                         html += `<tr id="shopRow${s.shopId}">
                             <td>${s.shopId}</td>
-                            <td>${s.shopName || ''}</td>
+                            <td><a class="shop-name-link" onclick="openItemModal(${s.shopId}, '${(s.shopName||'').replace(/'/g,"\\'")}')">${s.shopName || ''}</a></td>
                             <td>${s.shopAddress || ''}</td>
                             <td>${s.shopPhone || ''}</td>
                             <td>${s.shopStatus || '-'}</td>
@@ -961,6 +1126,188 @@
 
     document.getElementById('shopModal').addEventListener('click', function(e) {
         if (e.target === this) closeShopModal();
+    });
+
+    /* ===== 物料管理 ===== */
+    let currentItemShopId = null;
+
+    function openItemModal(shopId, shopName) {
+        currentItemShopId = shopId;
+        document.getElementById('itemModalTitle').textContent = '物料管理';
+        document.getElementById('itemModalShopLabel').textContent = '所属商店: ' + shopName + ' (ID: ' + shopId + ')';
+        document.getElementById('addItemCode').value = '';
+        document.getElementById('addItemName').value = '';
+        document.getElementById('itemModal').classList.add('active');
+        loadItemList(shopId);
+    }
+
+    function closeItemModal() {
+        document.getElementById('itemModal').classList.remove('active');
+        currentItemShopId = null;
+    }
+
+    function loadItemList(shopId) {
+        fetch(BASE_URL + '/listitem?shopId=' + shopId)
+            .then(res => res.json())
+            .then(data => {
+                const list = data.itemList || [];
+                let html = '';
+                if (list.length === 0) {
+                    html = '<tr><td colspan="6" style="text-align:center;color:#999;">暂无物料</td></tr>';
+                } else {
+                    list.forEach(it => {
+                        html += `<tr id="itemRow${it.itemId}">
+                            <td>${it.itemId}</td>
+                            <td>${it.itemCode || ''}</td>
+                            <td>${it.itemName || ''}</td>
+                            <td>${formatTime(it.editDate)}</td>
+                            <td>${formatTime(it.lastEditDate)}</td>
+                            <td>
+                                <button class="btn-default action-btn" onclick="startEditItem(${it.itemId}, '${(it.itemCode||'').replace(/'/g,"\\'")}', '${(it.itemName||'').replace(/'/g,"\\'")}')">编辑</button>
+                                <button class="btn-danger" onclick="deleteItem(${it.itemId})">删除</button>
+                            </td>
+                        </tr>`;
+                    });
+                }
+                document.getElementById('itemTableBody').innerHTML = html;
+            })
+            .catch(err => showMsg('加载物料失败: ' + err.message, false));
+    }
+
+    function searchItem() {
+        const type = document.getElementById('searchItemType').value;
+        const keyword = document.getElementById('searchItemName').value.trim();
+        if (!keyword) { showMsg('请输入搜索关键词', false); return; }
+
+        const paramName = type === 'code' ? 'itemCode' : 'itemName';
+        const url = type === 'code' ? '/getitembycode' : '/getitembyname';
+        fetch(BASE_URL + url + '?' + paramName + '=' + encodeURIComponent(keyword))
+            .then(res => res.json())
+            .then(data => {
+                const it = data.item;
+                let html = '';
+                if (!it) {
+                    html = '<tr><td colspan="6" style="text-align:center;color:#999;">未找到</td></tr>';
+                } else {
+                    html = `<tr id="itemRow${it.itemId}">
+                        <td>${it.itemId}</td>
+                        <td>${it.itemCode || ''}</td>
+                        <td>${it.itemName || ''}</td>
+                        <td>${formatTime(it.editDate)}</td>
+                        <td>${formatTime(it.lastEditDate)}</td>
+                        <td>
+                            <button class="btn-default action-btn" onclick="startEditItem(${it.itemId}, '${(it.itemCode||'').replace(/'/g,"\\'")}', '${(it.itemName||'').replace(/'/g,"\\'")}')">编辑</button>
+                            <button class="btn-danger" onclick="deleteItem(${it.itemId})">删除</button>
+                        </td>
+                    </tr>`;
+                }
+                document.getElementById('itemTableBody').innerHTML = html;
+            })
+            .catch(err => showMsg('搜索失败: ' + err.message, false));
+    }
+
+    function addItem() {
+        const itemCode = document.getElementById('addItemCode').value.trim();
+        const itemName = document.getElementById('addItemName').value.trim();
+        if (!itemCode || !itemName) { showMsg('物料编码和名称不能为空', false); return; }
+
+        fetch(BASE_URL + '/additem', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                itemCode: itemCode,
+                itemName: itemName,
+                shopId: currentItemShopId
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showMsg('物料新增成功', true);
+                    document.getElementById('addItemCode').value = '';
+                    document.getElementById('addItemName').value = '';
+                    loadItemList(currentItemShopId);
+                } else {
+                    showMsg('新增物料失败', false);
+                }
+            })
+            .catch(err => showMsg('请求失败: ' + err.message, false));
+    }
+
+    function startEditItem(itemId, itemCode, itemName) {
+        const row = document.getElementById('itemRow' + itemId);
+        row.className = 'item-edit-row';
+        row.innerHTML = `<td>${itemId}</td>
+            <td><input type="text" id="editItemCode${itemId}" value="${itemCode}"></td>
+            <td><input type="text" id="editItemName${itemId}" value="${itemName}" style="width:120px"></td>
+            <td colspan="2">-</td>
+            <td>
+                <button class="btn-primary action-btn" onclick="saveItem(${itemId})">保存</button>
+                <button class="btn-default" onclick="cancelEditItem(${itemId}, '${itemCode.replace(/'/g,"\\'")}', '${itemName.replace(/'/g,"\\'")}')">取消</button>
+            </td>`;
+    }
+
+    function cancelEditItem(itemId, itemCode, itemName) {
+        const row = document.getElementById('itemRow' + itemId);
+        row.className = '';
+        row.innerHTML = `<td>${itemId}</td>
+            <td>${itemCode}</td>
+            <td>${itemName}</td>
+            <td>-</td>
+            <td>-</td>
+            <td>
+                <button class="btn-default action-btn" onclick="startEditItem(${itemId}, '${itemCode.replace(/'/g,"\\'")}', '${itemName.replace(/'/g,"\\'")}')">编辑</button>
+                <button class="btn-danger" onclick="deleteItem(${itemId})">删除</button>
+            </td>`;
+    }
+
+    function saveItem(itemId) {
+        const itemCode = document.getElementById('editItemCode' + itemId).value.trim();
+        const itemName = document.getElementById('editItemName' + itemId).value.trim();
+        if (!itemCode || !itemName) { showMsg('物料编码和名称不能为空', false); return; }
+
+        fetch(BASE_URL + '/modifyitem', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                itemId: itemId,
+                itemCode: itemCode,
+                itemName: itemName
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showMsg('物料更新成功', true);
+                    loadItemList(currentItemShopId);
+                } else {
+                    showMsg('更新物料失败', false);
+                }
+            })
+            .catch(err => showMsg('请求失败: ' + err.message, false));
+    }
+
+    function deleteItem(itemId) {
+        if (!confirm('确定删除ID为 ' + itemId + ' 的物料吗？')) return;
+        fetch(BASE_URL + '/removeitem?itemId=' + itemId)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showMsg('删除成功', true);
+                    if (currentItemShopId) loadItemList(currentItemShopId);
+                } else {
+                    showMsg('删除失败', false);
+                }
+            })
+            .catch(err => showMsg('请求失败: ' + err.message, false));
+    }
+
+    document.getElementById('itemModal').addEventListener('click', function(e) {
+        if (e.target === this) closeItemModal();
+    });
+
+    document.getElementById('searchItemName').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') searchItem();
     });
 </script>
 </body>

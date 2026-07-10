@@ -9,6 +9,7 @@ public interface ItemService {
     List<Item> getItemListByItemId(int itemId);
     Item getItemById(int itemId);
     Item getItemByName(String itemName);
+    Item getItemByCode(String itemCode);
     boolean addItem(Item item);
     boolean deleteItem(int itemId);
     boolean modifyItem(Item item);

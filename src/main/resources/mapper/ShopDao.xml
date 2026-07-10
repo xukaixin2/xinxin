@@ -21,8 +21,7 @@
         SELECT shop_id, shop_name, address AS shop_address, phone AS shop_phone,
         area_id, status AS shop_status, create_time, last_edit_time
         FROM tb_shop
-        WHERE
-        shop_name=#{shopName}
+        WHERE shop_name LIKE CONCAT('%', #{shopName}, '%')
     </select>
     <select id="queryShopByAreaId" resultType="org.example.demo.entity.Shop">
         SELECT shop_id, shop_name, address AS shop_address, phone AS shop_phone,

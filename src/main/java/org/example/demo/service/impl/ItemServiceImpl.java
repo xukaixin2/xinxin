@@ -35,8 +35,24 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
+    public Item getItemByCode(String itemCode) {
+        return itemDao.queryItemByCode(itemCode);
+    }
+
+    @Transactional
+    @Override
     public boolean addItem(Item item) {
-        return false;
+        if (item.getItemCode() == null || item.getItemName() == null) {
+            throw new RuntimeException("物品编码和名称不能为空");
+        }
+        item.setEditDate(new Date());
+        item.setLastEditDate(new Date());
+        try {
+            int effectNum = itemDao.insertItem(item);
+            return effectNum > 0;
+        } catch (Exception e) {
+            throw new RuntimeException("添加物品失败：" + e.getMessage());
+        }
     }
 
 
