@@ -11,7 +11,7 @@ public interface ShopService {
     List<Shop> getShopListByAreaId(int areaId);
     Shop getShopById(int shopId);
     boolean modifyShop(Shop shop);
-    Shop getShopByName(String shopName);
+    List<Shop> getShopListByName(String shopName);
 
     @Transactional
         //加上事务控制  当抛出RuntimeException异常  事务就会回滚

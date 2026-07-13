@@ -76,8 +76,8 @@ public class AreaServiceImpl implements AreaService  {
     }
 
     @Override
-    public Area getAreaByName(String areaName) {
-        return  areaDao.queryAreaByName(areaName);
+    public List<Area> getAreaListByName(String areaName) {
+        return areaDao.queryAreaByName(areaName);
     }
 
     @Transactional

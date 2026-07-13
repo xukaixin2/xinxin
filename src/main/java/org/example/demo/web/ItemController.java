@@ -58,16 +58,16 @@ public class ItemController
     @RequestMapping(value = "/getitembyname", method = RequestMethod.GET)
     private Map<String, Object> getItemByName(String itemName) {
         Map<String, Object> modelMap = new HashMap<>();
-        Item item = itemService.getItemByName(itemName);
-        modelMap.put("item", item);
+        List<Item> list = itemService.getItemListByName(itemName);
+        modelMap.put("itemList", list);
         return modelMap;
     }
 
     @RequestMapping(value = "/getitembycode", method = RequestMethod.GET)
     private Map<String, Object> getItemByCode(String itemCode) {
         Map<String, Object> modelMap = new HashMap<>();
-        Item item = itemService.getItemByCode(itemCode);
-        modelMap.put("item", item);
+        List<Item> list = itemService.getItemListByCode(itemCode);
+        modelMap.put("itemList", list);
         return modelMap;
     }
 

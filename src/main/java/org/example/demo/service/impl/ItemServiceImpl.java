@@ -30,12 +30,12 @@ public class ItemServiceImpl implements ItemService {
     }
 
     @Override
-    public Item getItemByName(String itemName) {
+    public List<Item> getItemListByName(String itemName) {
         return itemDao.queryItemByName(itemName);
     }
 
     @Override
-    public Item getItemByCode(String itemCode) {
+    public List<Item> getItemListByCode(String itemCode) {
         return itemDao.queryItemByCode(itemCode);
     }
 

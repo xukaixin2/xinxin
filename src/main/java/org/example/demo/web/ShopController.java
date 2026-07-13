@@ -59,8 +59,8 @@ public class ShopController {
     @RequestMapping(value = "/getshopbyname", method = RequestMethod.GET)
     private Map<String, Object> getShopByName(String shopName) {
         Map<String, Object> modelMap = new HashMap<>();
-        Shop shop = shopService.getShopByName(shopName);
-        modelMap.put("shop", shop);
+        List<Shop> list = shopService.getShopListByName(shopName);
+        modelMap.put("shopList", list);
         return modelMap;
     }
 

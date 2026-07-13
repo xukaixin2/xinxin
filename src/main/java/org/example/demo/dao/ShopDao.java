@@ -10,7 +10,7 @@ public interface ShopDao {
   List<Shop> queryShopByAreaId(int areaId);
   int insertShop(Shop shop);
   int updateShop(Shop shop);
-  Shop queryShopByName(String shopName);
+  List<Shop> queryShopByName(String shopName);
   int deleteShop(int shopId);
   int deleteShopByAreaId(int areaId);
 }

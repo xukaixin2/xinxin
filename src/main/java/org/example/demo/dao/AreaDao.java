@@ -15,6 +15,6 @@ public interface AreaDao {
     int updateArea(Area area);
     /**删除区域信息**/
     int deleteArea(int areaId);
-    Area queryAreaByName(String areaName);
+    List<Area> queryAreaByName(String areaName);
 
 }

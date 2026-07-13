@@ -9,7 +9,7 @@ public interface AreaService {
     List<Area> getAreaList();
     Area getAreaById(int areaId);
     boolean modifyArea(Area area);
-    Area getAreaByName(String areaName);
+    List<Area> getAreaListByName(String areaName);
 
     @Transactional
         //加上事务控制  当抛出RuntimeException异常  事务就会回滚

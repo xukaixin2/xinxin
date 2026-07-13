@@ -605,6 +605,14 @@
             text-decoration: underline;
         }
 
+        /* ===== 分页 ===== */
+        .pagination { display: flex; align-items: center; gap: 8px; margin-top: 14px; justify-content: center; }
+        .pagination button { padding: 5px 14px; font-size: 13px; }
+        .pagination span { font-size: 13px; color: rgba(255,255,255,0.55); }
+        .pagination .page-input { width: 50px; padding: 4px 6px; text-align: center;
+            border: 1px solid rgba(255,255,255,0.15); border-radius: 4px;
+            background: rgba(255,255,255,0.06); color: #e0e0e0; font-size: 13px; }
+
         /* ===== 底部水波 ===== */
         .wave-wrap {
             position: relative;
@@ -658,6 +666,9 @@
             <tr><td colspan="6" style="text-align:center;color:#999;">加载中...</td></tr>
         </tbody>
     </table>
+
+    <!-- 区域分页 -->
+    <div class="pagination" id="areaPagination" style="display:none;"></div>
 
     <!-- 搜索栏 -->
     <div class="form-row">
@@ -745,6 +756,9 @@
             </tbody>
         </table>
 
+        <!-- 商店分页 -->
+        <div class="pagination" id="shopPagination" style="display:none;"></div>
+
         <div class="shop-modal-btns">
             <button class="btn-default" onclick="closeShopModal()">关闭</button>
         </div>
@@ -809,6 +823,9 @@
             </tbody>
         </table>
 
+        <!-- 物料分页 -->
+        <div class="pagination" id="itemPagination" style="display:none;"></div>
+
         <div class="item-modal-btns">
             <button class="btn-default" onclick="closeItemModal()">关闭</button>
         </div>
@@ -817,22 +834,30 @@
 
 <script>
     const BASE_URL = '/demo/superadmin';
+    const PAGE_SIZE = 10;
+
+    // 分页状态
+    let areaPageNum = 1, areaTotal = 0, areaPages = 0;
+    let shopPageNum = 1, shopTotal = 0, shopPages = 0;
+    let itemPageNum = 1, itemTotal = 0, itemPages = 0;
 
     window.onload = function() { loadList(); };
 
-    function loadList() {
-        fetch(BASE_URL + '/listarea')
+    function loadList(pageNum) {
+        pageNum = pageNum || 1;
+        areaPageNum = pageNum;
+        fetch(BASE_URL + '/listarea?pageNum=' + pageNum + '&pageSize=' + PAGE_SIZE)
             .then(res => res.json())
             .then(data => {
                 const list = data.areaList || [];
+                areaTotal = data.total || 0;
+                areaPages = data.pages || 0;
                 let html = '';
                 if (list.length === 0) {
                     html = '<tr><td colspan="6" style="text-align:center;color:#999;">暂无数据</td></tr>';
                 } else {
                     list.forEach(a => {
-
                         html += `<tr>
-
                             <td>${a.areaId}</td>
                             <td><a class="area-name-link" onclick="openShopModal(${a.areaId}, '${(a.areaName || '').replace(/'/g, "\\'")}')">${a.areaName || ''}</a></td>
                             <td>${a.priority || ''}</td>
@@ -846,6 +871,7 @@
                     });
                 }
                 document.getElementById('tableBody').innerHTML = html;
+                renderPagination('areaPagination', areaPageNum, areaPages, areaTotal, function(p) { loadList(p); });
             })
             .catch(err => showMsg('加载失败: ' + err.message, false));
     }
@@ -890,12 +916,13 @@
         fetch(BASE_URL + '/getareabyname?areaName=' + encodeURIComponent(name))
             .then(res => res.json())
             .then(data => {
-                const area = data.area;
+                const list = data.areaList || [];
                 let html = '';
-                if (!area) {
+                if (list.length === 0) {
                     html = '<tr><td colspan="6" style="text-align:center;color:#999;">未找到</td></tr>';
                 } else {
-                    html = `<tr>
+                    list.forEach(area => {
+                        html += `<tr>
                     <td>${area.areaId}</td>
                     <td><a class="area-name-link" onclick="openShopModal(${area.areaId}, '${(area.areaName || '').replace(/'/g, "\\'")}')">${area.areaName || ''}</a></td>
                     <td>${area.priority || ''}</td>
@@ -906,8 +933,10 @@
                         <button class="btn-danger" onclick="deleteArea(${area.areaId})">删除</button>
                     </td>
                 </tr>`;
+                    });
                 }
                 document.getElementById('tableBody').innerHTML = html;
+                document.getElementById('areaPagination').style.display = 'none';
             })
             .catch(err => showMsg('搜索失败: ' + err.message, false));
     }
@@ -989,11 +1018,15 @@
         currentShopAreaId = null;
     }
 
-    function loadShopList(areaId) {
-        fetch(BASE_URL + '/listshop?areaId=' + areaId)
+    function loadShopList(areaId, pageNum) {
+        pageNum = pageNum || 1;
+        shopPageNum = pageNum;
+        fetch(BASE_URL + '/listshop?areaId=' + areaId + '&pageNum=' + pageNum + '&pageSize=' + PAGE_SIZE)
             .then(res => res.json())
             .then(data => {
                 const list = data.shopList || [];
+                shopTotal = data.total || 0;
+                shopPages = data.pages || 0;
                 let html = '';
                 if (list.length === 0) {
                     html = '<tr><td colspan="6" style="text-align:center;color:#999;">暂无商店</td></tr>';
@@ -1013,6 +1046,7 @@
                     });
                 }
                 document.getElementById('shopTableBody').innerHTML = html;
+                renderPagination('shopPagination', shopPageNum, shopPages, shopTotal, function(p) { loadShopList(currentShopAreaId, p); });
             })
             .catch(err => showMsg('加载商店失败: ' + err.message, false));
     }
@@ -1146,11 +1180,15 @@
         currentItemShopId = null;
     }
 
-    function loadItemList(shopId) {
-        fetch(BASE_URL + '/listitem?shopId=' + shopId)
+    function loadItemList(shopId, pageNum) {
+        pageNum = pageNum || 1;
+        itemPageNum = pageNum;
+        fetch(BASE_URL + '/listitem?shopId=' + shopId + '&pageNum=' + pageNum + '&pageSize=' + PAGE_SIZE)
             .then(res => res.json())
             .then(data => {
                 const list = data.itemList || [];
+                itemTotal = data.total || 0;
+                itemPages = data.pages || 0;
                 let html = '';
                 if (list.length === 0) {
                     html = '<tr><td colspan="6" style="text-align:center;color:#999;">暂无物料</td></tr>';
@@ -1170,6 +1208,7 @@
                     });
                 }
                 document.getElementById('itemTableBody').innerHTML = html;
+                renderPagination('itemPagination', itemPageNum, itemPages, itemTotal, function(p) { loadItemList(currentItemShopId, p); });
             })
             .catch(err => showMsg('加载物料失败: ' + err.message, false));
     }
@@ -1184,12 +1223,13 @@
         fetch(BASE_URL + url + '?' + paramName + '=' + encodeURIComponent(keyword))
             .then(res => res.json())
             .then(data => {
-                const it = data.item;
+                const list = data.itemList || [];
                 let html = '';
-                if (!it) {
+                if (list.length === 0) {
                     html = '<tr><td colspan="6" style="text-align:center;color:#999;">未找到</td></tr>';
                 } else {
-                    html = `<tr id="itemRow${it.itemId}">
+                    list.forEach(it => {
+                        html += `<tr id="itemRow${it.itemId}">
                         <td>${it.itemId}</td>
                         <td>${it.itemCode || ''}</td>
                         <td>${it.itemName || ''}</td>
@@ -1200,8 +1240,10 @@
                             <button class="btn-danger" onclick="deleteItem(${it.itemId})">删除</button>
                         </td>
                     </tr>`;
+                    });
                 }
                 document.getElementById('itemTableBody').innerHTML = html;
+                document.getElementById('itemPagination').style.display = 'none';
             })
             .catch(err => showMsg('搜索失败: ' + err.message, false));
     }
@@ -1309,6 +1351,38 @@
     document.getElementById('searchItemName').addEventListener('keydown', function(e) {
         if (e.key === 'Enter') searchItem();
     });
+
+    /* ===== 分页渲染 ===== */
+    function renderPagination(containerId, pageNum, pages, total, callback) {
+        const container = document.getElementById(containerId);
+        if (pages <= 1) {
+            container.style.display = 'none';
+            return;
+        }
+        container.style.display = 'flex';
+        let html = '';
+        html += '<button class="btn-default" onclick="this.disabled=true;arguments[0](' + (pageNum - 1) + ')" ' + (pageNum <= 1 ? 'disabled' : '') + '>上一页</button>';
+        html += '<span>第 <input class="page-input" type="number" value="' + pageNum + '" min="1" max="' + pages + '" onkeydown="if(event.key===\'Enter\'){var p=parseInt(this.value);if(p>=1&&p<=' + pages + '){this.disabled=true;arguments[0](p)}}" onchange="var p=parseInt(this.value);if(p>=1&&p<=' + pages + '){this.disabled=true;arguments[0](p)}"> / ' + pages + ' 页</span>';
+        html += '<button class="btn-default" onclick="this.disabled=true;arguments[0](' + (pageNum + 1) + ')" ' + (pageNum >= pages ? 'disabled' : '') + '>下一页</button>';
+        html += '<span>共 ' + total + ' 条</span>';
+        container.innerHTML = html;
+
+        // Re-bind events since inline handlers with dynamic callback don't work cleanly
+        setTimeout(function() {
+            const btns = container.querySelectorAll('button');
+            const input = container.querySelector('.page-input');
+            btns.forEach(function(btn, idx) {
+                btn.onclick = null;
+                if (idx === 0) btn.onclick = function() { callback(pageNum - 1); };
+                if (idx === 1) btn.onclick = function() { callback(pageNum + 1); };
+            });
+            if (input) {
+                input.onkeydown = function(e) {
+                    if (e.key === 'Enter') { var p = parseInt(this.value); if (p >= 1 && p <= pages) callback(p); }
+                };
+            }
+        }, 0);
+    }
 </script>
 </body>
 </html>

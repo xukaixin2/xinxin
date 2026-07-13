@@ -63,8 +63,8 @@ public class AreaController {
     @RequestMapping(value = "/getareabyname",method =RequestMethod.GET)
     private  Map<String,Object> getAreaByName(String areaName){
         Map<String,Object> modelMap = new HashMap<String, Object>();
-        Area area = areaService.getAreaByName(areaName);
-        modelMap.put("area",area);
+        List<Area> list = areaService.getAreaListByName(areaName);
+        modelMap.put("areaList", list);
         return modelMap;
     }
     @RequestMapping(value = "/addarea", method = RequestMethod.POST)

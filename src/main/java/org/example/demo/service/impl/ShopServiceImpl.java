@@ -55,8 +55,7 @@ public class ShopServiceImpl implements ShopService {
         }
     }
     @Override
-    public Shop getShopByName(String shopName) {
-
+    public List<Shop> getShopListByName(String shopName) {
         return shopDao.queryShopByName(shopName);
     }
     @Transactional
@@ -65,7 +64,7 @@ public class ShopServiceImpl implements ShopService {
         if(shop.getShopName() == null || shop.getShopName().trim().isEmpty()) {
             throw new RuntimeException("商店名称不能为空！");
         }
-        if(getShopByName(shop.getShopName()) != null) {
+        if(!getShopListByName(shop.getShopName()).isEmpty()) {
             throw new RuntimeException("商店名称【" + shop.getShopName() + "】已存在！");
         }
         shop.setCreateTime(new Date());
