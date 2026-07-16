@@ -3,22 +3,26 @@ package org.example.demo.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.example.demo.config.AuthType;
+import org.example.demo.dao.UserDao;
+import org.example.demo.entity.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/auth")
 public class LoginController {
-    /**
-     * 简单模式：内置账号（示例，后续改数据库）
-     */
-    private static final Map<String, String> SIMPLE_USERS = Map.of(
-            "admin", "123456"
-    );
+
     @Value("${auth.mode:simple}")
     private String authMode;
+
+    private final UserDao userDao;
+
+    public LoginController(UserDao userDao) {
+        this.userDao = userDao;
+    }
 
     /**
      * 登录
@@ -32,13 +36,23 @@ public class LoginController {
         if (mode == AuthType.SIMPLE) {
             String username = body.get("username");
             String password = body.get("password");
-            if (SIMPLE_USERS.containsKey(username)
-                    && SIMPLE_USERS.get(username).equals(password)) {
-                session.setAttribute("userId", username);
-                session.setAttribute("userName", username);
-                return Map.of("success", true);
+
+            User user = userDao.queryByUsername(username);
+            if (user == null || !user.getPassword().equals(password)) {
+                return Map.of("success", false, "msg", "账号或密码错误");
             }
-            return Map.of("success", false, "msg", "账号或密码错误");
+            if (!"正常".equals(user.getStatus())) {
+                return Map.of("success", false, "msg", "账号已禁用请联系管理员");
+            }
+
+            Set<String> perms = userDao.queryPermissionsByRoleId(user.getRoleId());
+
+            session.setAttribute("userId", user.getUserId());
+            session.setAttribute("userName", user.getUsername());
+            session.setAttribute("roleName", user.getRoleName());
+            session.setAttribute("permissions", perms);
+
+            return Map.of("success", true);
         }
 
         // SSO 模式由 Filter 处理，不会走到这里
@@ -57,7 +71,8 @@ public class LoginController {
         return Map.of(
                 "loggedIn", true,
                 "userId", session.getAttribute("userId"),
-                "userName", session.getAttribute("userName")
+                "userName", session.getAttribute("userName"),
+                "roleName", session.getAttribute("roleName")
         );
     }
 

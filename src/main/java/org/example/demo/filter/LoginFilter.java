@@ -11,11 +11,14 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Component
 @Order(1)
 
 public class LoginFilter implements Filter {
+
     /**
      * 不拦截的路径
      */
@@ -25,6 +28,22 @@ public class LoginFilter implements Filter {
             "/swagger",     // Swagger
             "/v3/api-docs"  // OpenAPI JSON
     );
+
+    /**
+     * 接口路径 -> 所需权限码映射
+     */
+    private static final Map<String, String> PERM_MAP = Map.ofEntries(
+            Map.entry("/addarea", "area:add"),
+            Map.entry("/modifyarea", "area:edit"),
+            Map.entry("/removearea", "area:delete"),
+            Map.entry("/addshop", "shop:add"),
+            Map.entry("/modifyshop", "shop:edit"),
+            Map.entry("/removeshop", "shop:delete"),
+            Map.entry("/additem", "item:add"),
+            Map.entry("/modifyitem", "item:edit"),
+            Map.entry("/removeitem", "item:delete")
+    );
+
     @Value("${auth.mode:simple}")
     private String authMode;
 
@@ -52,6 +71,22 @@ public class LoginFilter implements Filter {
                 response.sendRedirect("/login.html");
                 return;
             }
+
+            // 权限检查
+            for (Map.Entry<String, String> entry : PERM_MAP.entrySet()) {
+                if (path.contains(entry.getKey())) {
+                    @SuppressWarnings("unchecked")
+                    Set<String> permissions = (Set<String>) session.getAttribute("permissions");
+                    if (permissions == null || !permissions.contains(entry.getValue())) {
+                        response.setStatus(403);
+                        response.setContentType("application/json;charset=UTF-8");
+                        response.getWriter().write("{\"success\":false,\"msg\":\"无权限\"}");
+                        return;
+                    }
+                    break;
+                }
+            }
+
             chain.doFilter(req, resp);
             return;
         }
