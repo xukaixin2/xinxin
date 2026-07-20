@@ -3,8 +3,14 @@ package org.example.demo.entity;
 public class Supplier {
     private Integer supplierId;
     private String supplierName;
-    private String supplierPhoneNumber;
-    private Integer itemId;
+    private String supplierCode;
+    private String supplierShortName;
+    private String contactPerson;
+    private String contactPhone;
+    private String address;
+    private String status;
+    private String createTime;
+    private String lastEditTime;
 
     public Integer getSupplierId() {
         return supplierId;
@@ -22,19 +28,67 @@ public class Supplier {
         this.supplierName = supplierName;
     }
 
-    public String getSupplierPhoneNumber() {
-        return supplierPhoneNumber;
+    public String getSupplierShortName() {
+        return supplierShortName;
     }
 
-    public void setSupplierPhoneNumber(String supplierPhoneNumber) {
-        this.supplierPhoneNumber = supplierPhoneNumber;
+    public void setSupplierShortName(String supplierShortName) {
+        this.supplierShortName = supplierShortName;
     }
 
-    public Integer getItemId() {
-        return itemId;
+    public String getSupplierCode() {
+        return supplierCode;
     }
 
-    public void setItemId(Integer itemId) {
-        this.itemId = itemId;
+    public void setSupplierCode(String supplierCode) {
+        this.supplierCode = supplierCode;
+    }
+
+    public String getContactPerson() {
+        return contactPerson;
+    }
+
+    public void setContactPerson(String contactPerson) {
+        this.contactPerson = contactPerson;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getContactPhone() {
+        return contactPhone;
+    }
+
+    public void setContactPhone(String contactPhone) {
+        this.contactPhone = contactPhone;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(String createTime) {
+        this.createTime = createTime;
+    }
+
+    public String getLastEditTime() {
+        return lastEditTime;
+    }
+
+    public void setLastEditTime(String lastEditTime) {
+        this.lastEditTime = lastEditTime;
     }
 }

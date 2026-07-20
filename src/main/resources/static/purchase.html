@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>采购订单</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #0d1f17 0%, #1a3a2a 100%);
+            min-height: 100vh; color: #d0e8d8; padding: 20px;
+        }
+        .container { max-width: 1300px; margin: 0 auto; }
+        h1 { font-size: 26px; margin-bottom: 20px; color: #6cd48a; }
+        button {
+            padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer;
+            font-size: 14px; color: #fff;
+        }
+        .btn-primary { background: #1a7a3a; }
+        .btn-primary:hover { background: #229a4a; }
+        .btn-warning { background: #c88820; }
+        .btn-danger { background: #a83030; }
+        .btn-secondary { background: #2a3a4a; color: #a0b0d0; }
+        .toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+        table { width: 100%; border-collapse: collapse; background: #0f2a1a; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #1a3a2a; font-size: 14px; }
+        th { background: #162a20; color: #6cd48a; }
+        tr:hover { background: #162a20; }
+        .status-badge {
+            padding: 2px 10px; border-radius: 10px; font-size: 12px;
+        }
+        .status-待审核 { background: #4a4020; color: #d4b840; }
+        .status-已审核 { background: #204060; color: #5090d0; }
+        .status-已入库 { background: #1a4a20; color: #50b860; }
+        .status-已关闭 { background: #444; color: #999; }
+
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6); z-index: 100; justify-content: center; align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: #0f2a1a; border-radius: 12px; padding: 24px; width: 700px; max-height: 85vh; overflow-y: auto;
+        }
+        .modal h2 { margin-bottom: 16px; color: #6cd48a; }
+        .form-row { margin-bottom: 12px; }
+        .form-row label { display: block; margin-bottom: 4px; font-size: 13px; color: #88a898; }
+        .form-row input, .form-row select { width: 100%; padding: 8px; border: 1px solid #2a4a3a; border-radius: 6px; background: #0a1f10; color: #c0d8c8; }
+        .detail-table { width: 100%; margin-top: 16px; border-collapse: collapse; }
+        .detail-table th, .detail-table td { padding: 6px 8px; border: 1px solid #2a4a3a; font-size: 13px; }
+        .detail-table input { width: 100%; padding: 4px; border: none; background: transparent; color: #c0d8c8; }
+        .btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>采购订单</h1>
+    <div class="toolbar">
+        <button class="btn-primary" onclick="openModal()">新增采购订单</button>
+    </div>
+    <table>
+        <thead>
+        <tr>
+            <th>订单号</th><th>供应商</th><th>收货商店</th><th>日期</th><th>金额</th><th>状态</th><th>操作</th>
+        </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+    </table>
+</div>
+
+<!-- 新增/编辑弹窗 -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <h2 id="modalTitle">新增采购订单</h2>
+        <input id="editId" type="hidden">
+        <div class="form-row"><label>供应商</label><select id="fSupp"><option value="">请选择</option></select></div>
+        <div class="form-row"><label>收货商店</label><select id="fShop"><option value="">请选择</option></select></div>
+        <div class="form-row"><label>订单日期</label><input id="fDate" type="date"></div>
+        <div class="form-row"><label>备注</label><input id="fRemark" type="text"></div>
+
+        <h3 style="margin-top:16px; color:#6cd48a;">物料明细</h3>
+        <table class="detail-table">
+            <thead><tr><th>物料</th><th>数量</th><th>单价</th><th>金额</th><th>操作</th></tr></thead>
+            <tbody id="itemTbody"></tbody>
+        </table>
+        <button class="btn-secondary" onclick="addItemRow()" style="margin-top:8px;">+ 添加行</button>
+        <div style="text-align:right; margin-top:8px; font-size:15px;">合计：<strong id="totalAmt">0.00</strong></div>
+
+        <div class="btn-row">
+            <button class="btn-secondary" onclick="closeModal()">取消</button>
+            <button class="btn-primary" onclick="save()">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let allSuppliers = [], allShops = [], allItems = [];
+
+    /** 加载下拉数据 */
+    function loadDrops() {
+        fetch('/demo/superadmin/supplier/list').then(r=>r.json()).then(d=>{
+            if(d.success) allSuppliers = d.supplierList;
+        });
+        fetch('/demo/superadmin/shop/list').then(r=>r.json()).then(d=>{
+            if(d.success) allShops = d.shopList;
+        });
+        fetch('/demo/superadmin/item/list').then(r=>r.json()).then(d=>{
+            if(d.success) allItems = d.itemList;
+        });
+    }
+
+    function loadList() {
+        fetch('/demo/superadmin/purchase/list').then(r=>r.json()).then(d=>{
+            if(!d.success) return;
+            let rows = d.orderList.map(o => `
+                <tr>
+                    <td>${o.orderNo}</td>
+                    <td>${o.supplierName||''}</td>
+                    <td>${o.shopName||''}</td>
+                    <td>${o.orderDate}</td>
+                    <td>￥${(o.totalAmount||0).toFixed(2)}</td>
+                    <td><span class="status-badge status-${o.status}">${o.status}</span></td>
+                    <td>
+                        <button class="btn-primary" onclick="viewDetail(${o.orderId})">查看</button>
+                        ${o.status==='待审核' ? `<button class="btn-warning" onclick="approve(${o.orderId})">审核</button>` : ''}
+                        ${(o.status==='待审核'||o.status==='已审核') ? `<button class="btn-danger" onclick="closeOrder(${o.orderId})">关闭</button>` : ''}
+                    </td>
+                </tr>`).join('');
+            document.getElementById('tbody').innerHTML = rows;
+        });
+    }
+
+    function openModal() {
+        document.getElementById('modalTitle').textContent = '新增采购订单';
+        document.getElementById('editId').value = '';
+        document.getElementById('fDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('fRemark').value = '';
+
+        let suppOpts = allSuppliers.map(s => `<option value="${s.supplierId}">${s.supplierName}</option>`).join('');
+        document.getElementById('fSupp').innerHTML = '<option value="">请选择</option>' + suppOpts;
+        let shopOpts = allShops.map(s => `<option value="${s.shopId}">${s.shopName}</option>`).join('');
+        document.getElementById('fShop').innerHTML = '<option value="">请选择</option>' + shopOpts;
+
+        document.getElementById('itemTbody').innerHTML = '';
+        addItemRow();
+        document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+
+    function addItemRow() {
+        let opts = allItems.map(i => `<option value="${i.id}">${i.itemName}</option>`).join('');
+        let tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><select class="itemSel" onchange="calcRow(this)">${opts}</select></td>
+            <td><input type="number" class="itemQty" value="1" step="0.01" onchange="calcRow(this)"></td>
+            <td><input type="number" class="itemPrice" value="0" step="0.01" onchange="calcRow(this)"></td>
+            <td><span class="itemAmt">0.00</span></td>
+            <td><button class="btn-danger" onclick="this.closest('tr').remove();calcTotal();">删除</button></td>`;
+        document.getElementById('itemTbody').appendChild(tr);
+        calcTotal();
+    }
+
+    function calcRow(el) {
+        let tr = el.closest('tr');
+        let qty = parseFloat(tr.querySelector('.itemQty').value) || 0;
+        let price = parseFloat(tr.querySelector('.itemPrice').value) || 0;
+        tr.querySelector('.itemAmt').textContent = (qty * price).toFixed(2);
+        calcTotal();
+    }
+    function calcTotal() {
+        let sum = 0;
+        document.querySelectorAll('.itemAmt').forEach(el => sum += parseFloat(el.textContent) || 0);
+        document.getElementById('totalAmt').textContent = sum.toFixed(2);
+    }
+
+    function save() {
+        let rows = document.querySelectorAll('#itemTbody tr');
+        let items = [];
+        let idx = 0;
+        rows.forEach(tr => {
+            let sel = tr.querySelector('.itemSel');
+            if (!sel || !sel.value) return;
+            items.push({
+                itemId: parseInt(sel.value),
+                quantity: parseFloat(tr.querySelector('.itemQty').value) || 0,
+                unitPrice: parseFloat(tr.querySelector('.itemPrice').value) || 0,
+                amount: parseFloat(tr.querySelector('.itemAmt').textContent) || 0,
+                sort: ++idx
+            });
+        });
+        if (items.length === 0) { alert('请至少添加一行物料'); return; }
+
+        let data = {
+            supplierId: parseInt(document.getElementById('fSupp').value),
+            shopId: parseInt(document.getElementById('fShop').value),
+            orderDate: document.getElementById('fDate').value,
+            remark: document.getElementById('fRemark').value,
+            totalAmount: parseFloat(document.getElementById('totalAmt').textContent),
+            items: items
+        };
+
+        fetch('/demo/superadmin/purchase/add', {
+            method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+        }).then(r=>r.json()).then(d=>{
+            if(d.success) { closeModal(); loadList(); }
+        });
+    }
+
+    function approve(orderId) {
+        if(!confirm('确认审核此订单？审核后将自动生成入库单并更新库存。')) return;
+        fetch('/demo/superadmin/purchase/approve?orderId='+orderId, {method:'POST'})
+            .then(r=>r.json()).then(d=>{ if(d.success) loadList(); else alert(d.msg); });
+    }
+
+    function closeOrder(orderId) {
+        if(!confirm('确认关闭此订单？')) return;
+        fetch('/demo/superadmin/purchase/close?orderId='+orderId, {method:'POST'})
+            .then(r=>r.json()).then(d=>{ if(d.success) loadList(); else alert(d.msg); });
+    }
+
+    function viewDetail(orderId) {
+        fetch('/demo/superadmin/purchase/detail?orderId='+orderId).then(r=>r.json()).then(d=>{
+            if(!d.success) return;
+            let o = d.order;
+            let items = (o.items||[]).map(it =>
+                `${it.itemName} x ${it.quantity} × ￥${it.unitPrice} = ￥${(it.amount||0).toFixed(2)}`
+            ).join('\n');
+            alert(`订单号：${o.orderNo}\n供应商：${o.supplierName}\n商店：${o.shopName}\n日期：${o.orderDate}\n金额：￥${(o.totalAmount||0).toFixed(2)}\n状态：${o.status}\n\n明细：\n${items}`);
+        });
+    }
+
+    document.getElementById('modalOverlay').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+    loadDrops();
+    loadList();
+</script>
+</body>
+</html>

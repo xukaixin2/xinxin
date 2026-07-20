@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>入库单 & 库存台账</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a0a2e 0%, #2a1a4a 100%);
+            min-height: 100vh; color: #d8d0e8; padding: 20px;
+        }
+        .container { max-width: 1300px; margin: 0 auto; }
+        h1 { font-size: 26px; margin-bottom: 20px; color: #b87eef; }
+        .tabs { display: flex; gap: 4px; margin-bottom: 20px; }
+        .tabs button {
+            padding: 10px 24px; border: none; border-radius: 8px 8px 0 0;
+            background: #1a1030; color: #9080b0; cursor: pointer; font-size: 15px;
+        }
+        .tabs button.active { background: #2a1850; color: #c0a0f0; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+        input, select {
+            padding: 8px 14px; border: 1px solid #3a2a5a; border-radius: 6px;
+            background: #1a1030; color: #c0b0e0; font-size: 14px;
+        }
+        button {
+            padding: 8px 14px; border: none; border-radius: 6px;
+            cursor: pointer; font-size: 14px; color: #fff;
+        }
+        .btn-primary { background: #5a2aaa; }
+        .btn-primary:hover { background: #6a3ac0; }
+        table { width: 100%; border-collapse: collapse; background: #1a1030; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #2a1a4a; font-size: 14px; }
+        th { background: #2a1850; color: #b87eef; }
+        tr:hover { background: #2a1850; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>库存管理</h1>
+    <div class="tabs">
+        <button class="active" onclick="switchTab('in')">入库单</button>
+        <button onclick="switchTab('log')">库存台账</button>
+    </div>
+
+    <!-- 入库单 -->
+    <div class="tab-panel active" id="tab-in">
+        <table>
+            <thead><tr>
+                <th>入库单号</th><th>关联订单</th><th>商店</th><th>日期</th><th>数量</th><th>金额</th><th>操作</th>
+            </tr></thead>
+            <tbody id="inTbody"></tbody>
+        </table>
+    </div>
+
+    <!-- 库存台账 -->
+    <div class="tab-panel" id="tab-log">
+        <div class="toolbar">
+            <select id="logItem"><option value="">全部物料</option></select>
+            <select id="logShop"><option value="">全部商店</option></select>
+            <button class="btn-primary" onclick="queryLog()">查询</button>
+        </div>
+        <table>
+            <thead><tr>
+                <th>时间</th><th>物料</th><th>商店</th><th>类型</th><th>变动</th><th>变动前</th><th>变动后</th><th>单据</th>
+            </tr></thead>
+            <tbody id="logTbody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function switchTab(name) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + name).classList.add('active');
+        document.querySelector('.tabs button:nth-child(' + (name==='in'?1:2) + ')').classList.add('active');
+    }
+
+    /* ── 入库单 ── */
+    function loadInList() {
+        fetch('/demo/superadmin/stock/in/list').then(r=>r.json()).then(d=>{
+            if(!d.success) return;
+            let rows = d.stockInList.map(s => `
+                <tr>
+                    <td>${s.stockInNo}</td>
+                    <td>${s.orderNo||'—'}</td>
+                    <td>${s.shopName||''}</td>
+                    <td>${s.stockInDate}</td>
+                    <td>${(s.totalQuantity||0).toFixed(2)}</td>
+                    <td>￥${(s.totalAmount||0).toFixed(2)}</td>
+                    <td><button class="btn-primary" onclick="viewInDetail(${s.stockInId})">查看明细</button></td>
+                </tr>`).join('');
+            document.getElementById('inTbody').innerHTML = rows;
+        });
+    }
+
+    function viewInDetail(id) {
+        fetch('/demo/superadmin/stock/in/detail?id='+id).then(r=>r.json()).then(d=>{
+            if(!d.success) return;
+            let s = d.stockIn;
+            let items = (s.items||[]).map(it =>
+                `${it.itemName} x ${it.quantity} × ￥${it.unitPrice} = ￥${(it.amount||0).toFixed(2)}`
+            ).join('\n');
+            alert(`入库单号：${s.stockInNo}\n关联订单：${s.orderNo||'—'}\n商店：${s.shopName}\n日期：${s.stockInDate}\n\n明细：\n${items}`);
+        });
+    }
+
+    /* ── 库存台账 ── */
+    function loadLogDrops() {
+        fetch('/demo/superadmin/item/list').then(r=>r.json()).then(d=>{
+            if(d.success) {
+                let opts = d.itemList.map(i => `<option value="${i.id}">${i.itemName}</option>`).join('');
+                document.getElementById('logItem').innerHTML = '<option value="">全部物料</option>' + opts;
+            }
+        });
+        fetch('/demo/superadmin/shop/list').then(r=>r.json()).then(d=>{
+            if(d.success) {
+                let opts = d.shopList.map(s => `<option value="${s.shopId}">${s.shopName}</option>`).join('');
+                document.getElementById('logShop').innerHTML = '<option value="">全部商店</option>' + opts;
+            }
+        });
+    }
+
+    function queryLog() {
+        let itemId = document.getElementById('logItem').value;
+        let shopId = document.getElementById('logShop').value;
+        let params = [];
+        if(itemId) params.push('itemId='+itemId);
+        if(shopId) params.push('shopId='+shopId);
+        let url = '/demo/superadmin/stock/log/list' + (params.length ? '?'+params.join('&') : '');
+        fetch(url).then(r=>r.json()).then(d=>{
+            if(!d.success) return;
+            let rows = d.logList.map(l => `
+                <tr>
+                    <td>${l.createTime||''}</td>
+                    <td>${l.itemName||''}</td>
+                    <td>${l.shopName||''}</td>
+                    <td>${l.changeType}</td>
+                    <td>${(l.changeQuantity||0).toFixed(2)}</td>
+                    <td>${(l.beforeQuantity||0).toFixed(2)}</td>
+                    <td>${(l.afterQuantity||0).toFixed(2)}</td>
+                    <td>${l.refType||''} #${l.refId||''}</td>
+                </tr>`).join('');
+            document.getElementById('logTbody').innerHTML = rows;
+        });
+    }
+
+    loadInList();
+    loadLogDrops();
+    queryLog();
+</script>
+</body>
+</html>

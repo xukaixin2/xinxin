@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.demo.dao.InventoryLogDao">
+
+    <resultMap id="logMap" type="InventoryLog">
+        <id     property="logId"          column="log_id"/>
+        <result property="itemId"         column="item_id"/>
+        <result property="shopId"         column="shop_id"/>
+        <result property="changeType"     column="change_type"/>
+        <result property="changeQuantity" column="change_quantity"/>
+        <result property="beforeQuantity" column="before_quantity"/>
+        <result property="afterQuantity"  column="after_quantity"/>
+        <result property="refType"        column="ref_type"/>
+        <result property="refId"          column="ref_id"/>
+        <result property="remark"         column="remark"/>
+        <result property="createBy"       column="create_by"/>
+        <result property="createTime"     column="create_time"/>
+        <result property="itemName"       column="item_name"/>
+        <result property="shopName"       column="shop_name"/>
+    </resultMap>
+
+    <insert id="insert">
+        INSERT INTO tb_inventory_log (item_id, shop_id, change_type, change_quantity,
+        before_quantity, after_quantity, ref_type, ref_id, remark, create_by)
+        VALUES (#{itemId}, #{shopId}, #{changeType}, #{changeQuantity},
+        #{beforeQuantity}, #{afterQuantity}, #{refType}, #{refId}, #{remark}, #{createBy})
+    </insert>
+
+    <select id="getCurrentStock" resultType="double">
+        SELECT COALESCE(SUM(change_quantity), 0)
+        FROM tb_inventory_log
+        WHERE item_id = #{itemId} AND shop_id = #{shopId}
+    </select>
+
+    <select id="sumQuantity" resultType="double">
+        SELECT COALESCE(SUM(change_quantity), 0)
+        FROM tb_inventory_log
+        WHERE item_id = #{itemId} AND shop_id = #{shopId}
+    </select>
+
+    <update id="updateItemStock">
+        UPDATE tb_item SET stock_qty = #{stockQty} WHERE id = #{itemId}
+    </update>
+
+    <select id="queryAll" resultMap="logMap">
+        SELECT il.*, i.item_name, sh.shop_name
+        FROM tb_inventory_log il
+        LEFT JOIN tb_item i ON il.item_id = i.id
+        LEFT JOIN tb_shop sh ON il.shop_id = sh.shop_id
+        <where>
+            <if test="itemId != null">AND il.item_id = #{itemId}</if>
+            <if test="shopId != null">AND il.shop_id = #{shopId}</if>
+        </where>
+        ORDER BY il.log_id DESC
+    </select>
+</mapper>

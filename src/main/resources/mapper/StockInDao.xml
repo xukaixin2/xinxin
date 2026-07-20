@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.demo.dao.StockInDao">
+
+    <resultMap id="stockInMap" type="StockIn">
+        <id     property="stockInId"     column="stock_in_id"/>
+        <result property="stockInNo"     column="stock_in_no"/>
+        <result property="orderId"       column="order_id"/>
+        <result property="shopId"        column="shop_id"/>
+        <result property="stockInDate"   column="stock_in_date"/>
+        <result property="totalQuantity" column="total_quantity"/>
+        <result property="totalAmount"   column="total_amount"/>
+        <result property="status"        column="status"/>
+        <result property="remark"        column="remark"/>
+        <result property="createBy"      column="create_by"/>
+        <result property="createTime"    column="create_time"/>
+        <result property="shopName"      column="shop_name"/>
+        <result property="orderNo"       column="order_no"/>
+    </resultMap>
+
+    <resultMap id="itemMap" type="StockInItem">
+        <id     property="detailId"   column="detail_id"/>
+        <result property="stockInId"  column="stock_in_id"/>
+        <result property="itemId"     column="item_id"/>
+        <result property="quantity"   column="quantity"/>
+        <result property="unitPrice"  column="unit_price"/>
+        <result property="amount"     column="amount"/>
+        <result property="sort"       column="sort"/>
+        <result property="itemName"   column="item_name"/>
+    </resultMap>
+
+    <select id="queryAll" resultMap="stockInMap">
+        SELECT si.*, sh.shop_name, po.order_no
+        FROM tb_stock_in si
+        LEFT JOIN tb_shop sh ON si.shop_id = sh.shop_id
+        LEFT JOIN tb_purchase_order po ON si.order_id = po.order_id
+        ORDER BY si.stock_in_id DESC
+    </select>
+
+    <select id="queryById" resultMap="stockInMap">
+        SELECT si.*, sh.shop_name, po.order_no
+        FROM tb_stock_in si
+        LEFT JOIN tb_shop sh ON si.shop_id = sh.shop_id
+        LEFT JOIN tb_purchase_order po ON si.order_id = po.order_id
+        WHERE si.stock_in_id = #{id}
+    </select>
+
+    <select id="queryItemsByStockInId" resultMap="itemMap">
+        SELECT sii.*, i.item_name
+        FROM tb_stock_in_item sii
+        LEFT JOIN tb_item i ON sii.item_id = i.id
+        WHERE sii.stock_in_id = #{stockInId}
+        ORDER BY sii.sort
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="stockInId">
+        INSERT INTO tb_stock_in (stock_in_no, order_id, shop_id, stock_in_date,
+        total_quantity, total_amount, status, remark, create_by)
+        VALUES (#{stockInNo}, #{orderId}, #{shopId}, #{stockInDate},
+        #{totalQuantity}, #{totalAmount}, #{status}, #{remark}, #{createBy})
+    </insert>
+
+    <insert id="insertItems">
+        INSERT INTO tb_stock_in_item (stock_in_id, item_id, quantity, unit_price, amount, sort)
+        VALUES
+        <foreach collection="items" item="it" separator=",">
+            (#{stockInId}, #{it.itemId}, #{it.quantity}, #{it.unitPrice}, #{it.amount}, #{it.sort})
+        </foreach>
+    </insert>
+</mapper>

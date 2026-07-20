@@ -33,15 +33,45 @@ public class LoginFilter implements Filter {
      * 接口路径 -> 所需权限码映射
      */
     private static final Map<String, String> PERM_MAP = Map.ofEntries(
-            Map.entry("/addarea", "area:add"),
-            Map.entry("/modifyarea", "area:edit"),
-            Map.entry("/removearea", "area:delete"),
-            Map.entry("/addshop", "shop:add"),
-            Map.entry("/modifyshop", "shop:edit"),
-            Map.entry("/removeshop", "shop:delete"),
-            Map.entry("/additem", "item:add"),
-            Map.entry("/modifyitem", "item:edit"),
-            Map.entry("/removeitem", "item:delete")
+            /* ── 区域 ── */
+            Map.entry("/addarea",              "area:add"),
+            Map.entry("/modifyarea",           "area:edit"),
+            Map.entry("/removearea",           "area:delete"),
+            /* ── 商店 ── */
+            Map.entry("/addshop",              "shop:add"),
+            Map.entry("/modifyshop",           "shop:edit"),
+            Map.entry("/removeshop",           "shop:delete"),
+            /* ── 物料 ── */
+            Map.entry("/additem",              "item:add"),
+            Map.entry("/modifyitem",           "item:edit"),
+            Map.entry("/removeitem",           "item:delete"),
+            /* ── 用户管理 ── */
+            Map.entry("/user/list",            "user:manage"),
+            Map.entry("/user/add",             "user:manage"),
+            Map.entry("/user/disable",         "user:manage"),
+            Map.entry("/user/enable",          "user:manage"),
+            Map.entry("/user/change-role",     "user:manage"),
+            Map.entry("/user/logs",            "user:manage"),
+            Map.entry("/user/clean-logs",      "user:manage"),
+            /* ── 供应商 ── */
+            Map.entry("/superadmin/supplier/list",    "supplier:list"),
+            Map.entry("/superadmin/supplier/search",  "supplier:list"),
+            Map.entry("/superadmin/supplier/add",     "supplier:add"),
+            Map.entry("/superadmin/supplier/update",  "supplier:edit"),
+            Map.entry("/superadmin/supplier/disable", "supplier:edit"),
+            Map.entry("/superadmin/supplier/enable",  "supplier:edit"),
+            /* ── 采购订单 ── */
+            Map.entry("/superadmin/purchase/list",    "purchase:list"),
+            Map.entry("/superadmin/purchase/detail",  "purchase:list"),
+            Map.entry("/superadmin/purchase/add",     "purchase:add"),
+            Map.entry("/superadmin/purchase/update",  "purchase:add"),
+            Map.entry("/superadmin/purchase/approve", "purchase:approve"),
+            Map.entry("/superadmin/purchase/close",   "purchase:approve"),
+            /* ── 入库单 / 库存台账 ── */
+            Map.entry("/superadmin/stock/in/list",    "stock:list"),
+            Map.entry("/superadmin/stock/in/detail",  "stock:list"),
+            Map.entry("/superadmin/stock/log/list",   "stock:view"),
+            Map.entry("/superadmin/stock/current",    "stock:view")
     );
 
     @Value("${auth.mode:simple}")

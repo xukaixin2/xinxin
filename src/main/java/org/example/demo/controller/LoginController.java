@@ -18,6 +18,8 @@ public class LoginController {
     @Value("${auth.mode:simple}")
     private String authMode;
 
+
+
     private final UserDao userDao;
 
     public LoginController(UserDao userDao) {

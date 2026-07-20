@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>用户管理</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0f2027, #203a43, #2c5364);
+            overflow-x: hidden;
+            position: relative;
+        }
+        /* 波浪背景 */
+        .wave-bg { position: fixed; bottom: 0; left: 0; width: 100%; z-index: 0; }
+        .wave-bg svg { display: block; }
+        /* 浮动粒子 */
+        .particle {
+            position: fixed; border-radius: 50%; background: rgba(255,255,255,0.06);
+            animation: float 12s infinite ease-in-out; z-index: 0;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0) scale(1); }
+            33%      { transform: translateY(-60px) translateX(30px) scale(1.3); }
+            66%      { transform: translateY(-30px) translateX(-20px) scale(0.8); }
+        }
+        .container {
+            max-width: 960px; margin: 0 auto; padding: 30px 20px; position: relative; z-index: 1;
+        }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 30px; color: #e0f7fa;
+        }
+        .header h2 { font-weight: 300; font-size: 26px; letter-spacing: 3px; }
+        .header nav a {
+            color: #80deea; text-decoration: none; font-size: 13px;
+            margin-left: 20px; opacity: 0.75; transition: opacity 0.3s;
+        }
+        .header nav a:hover { opacity: 1; }
+        .form-row {
+            display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap;
+        }
+        .form-row input, .form-row select {
+            padding: 12px 16px; background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
+            color: #e0f7fa; font-size: 14px; outline: none;
+            backdrop-filter: blur(6px); transition: border-color 0.3s;
+        }
+        .form-row input::placeholder { color: rgba(176,224,230,0.4); }
+        .form-row input:focus, .form-row select:focus { border-color: #4dd0e1; }
+        .form-row select { background: rgba(15,32,39,0.8); }
+        .form-row select option { background: #0f2027; color: #e0f7fa; }
+        .btn {
+            padding: 12px 24px; border: none; border-radius: 10px;
+            font-size: 14px; cursor: pointer; transition: all 0.3s;
+            backdrop-filter: blur(6px); letter-spacing: 1px;
+        }
+        .btn-primary { background: rgba(77,208,225,0.15); border: 1px solid rgba(77,208,225,0.3); color: #4dd0e1; }
+        .btn-primary:hover { background: rgba(77,208,225,0.25); border-color: #4dd0e1; }
+        .btn-danger  { background: rgba(239,83,80,0.15);  border: 1px solid rgba(239,83,80,0.3);  color: #ef5350; }
+        .btn-danger:hover  { background: rgba(239,83,80,0.25);  border-color: #ef5350; }
+        .btn-sm { padding: 6px 14px; font-size: 12px; }
+        table {
+            width: 100%; border-collapse: separate; border-spacing: 0;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06); border-radius: 14px;
+            overflow: hidden; backdrop-filter: blur(8px);
+        }
+        th, td { padding: 14px 18px; text-align: left; font-size: 14px; }
+        th { background: rgba(255,255,255,0.05); color: #80deea; font-weight: 400; letter-spacing: 1px; }
+        td { color: #b2ebf2; border-top: 1px solid rgba(255,255,255,0.04); }
+        .badge { padding: 3px 12px; border-radius: 20px; font-size: 11px; letter-spacing: 1px; }
+        .badge-admin    { background: rgba(77,208,225,0.15); color: #4dd0e1; border: 1px solid rgba(77,208,225,0.25); }
+        .badge-user     { background: rgba(129,199,132,0.15); color: #81c784; border: 1px solid rgba(129,199,132,0.25); }
+        .badge-disabled { background: rgba(239,83,80,0.15);  color: #ef5350; border: 1px solid rgba(239,83,80,0.25); }
+        .msg { padding: 12px 20px; border-radius: 10px; margin-bottom: 18px; font-size: 13px; display: none; backdrop-filter: blur(6px); }
+        .msg-success { background: rgba(129,199,132,0.1); color: #81c784; border: 1px solid rgba(129,199,132,0.2); display: block; }
+        .msg-error   { background: rgba(239,83,80,0.1);  color: #ef5350; border: 1px solid rgba(239,83,80,0.2);  display: block; }
+    </style>
+</head>
+<body>
+<div class="particle" style="width:120px;height:120px;top:10%;left:5%;animation-delay:0s;"></div>
+<div class="particle" style="width:80px;height:80px;top:60%;left:85%;animation-delay:3s;"></div>
+<div class="particle" style="width:200px;height:200px;top:75%;left:50%;animation-delay:6s;"></div>
+<div class="particle" style="width:60px;height:60px;top:20%;left:70%;animation-delay:9s;"></div>
+<div class="wave-bg">
+    <svg preserveAspectRatio="none" viewBox="0 0 1440 480">
+        <defs>
+            <linearGradient id="w1" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="rgba(77,208,225,0.08)"/>
+                <stop offset="100%" stop-color="rgba(0,150,136,0.15)"/>
+            </linearGradient>
+        </defs>
+        <path d="M0,160 C240,300 480,20 720,160 C960,300 1200,20 1440,160 L1440,480 L0,480 Z" fill="url(#w1)">
+            <animate attributeName="d" dur="8s" repeatCount="indefinite"
+                     values="M0,160 C240,300 480,20 720,160 C960,300 1200,20 1440,160 L1440,480 L0,480 Z;
+                            M0,200 C240,80 480,320 720,180 C960,60 1200,300 1440,200 L1440,480 L0,480 Z;
+                            M0,160 C240,300 480,20 720,160 C960,300 1200,20 1440,160 L1440,480 L0,480 Z"/>
+        </path>
+        <path d="M0,280 C240,180 480,360 720,260 C960,180 1200,340 1440,280 L1440,480 L0,480 Z" fill="rgba(77,208,225,0.05)">
+            <animate attributeName="d" dur="12s" repeatCount="indefinite"
+                     values="M0,280 C240,180 480,360 720,260 C960,180 1200,340 1440,280 L1440,480 L0,480 Z;
+                            M0,240 C240,350 480,140 720,300 C960,420 1200,180 1440,240 L1440,480 L0,480 Z;
+                            M0,280 C240,180 480,360 720,260 C960,180 1200,340 1440,280 L1440,480 L0,480 Z"/>
+        </path>
+    </svg>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h2>用户管理</h2>
+        <nav>
+            <a href="/area.html">← 返回首页</a>
+            <a href="/logs.html">操作日志</a>
+            <a href="#" onclick="logout()">退出登录</a>
+        </nav>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="form-row">
+        <input id="newUsername" maxlength="50" placeholder="用户名" type="text">
+        <input id="newPassword" maxlength="100" placeholder="密码" type="password">
+        <select id="newRole">
+            <option value="3">普通用户</option>
+            <option value="2">区域管理员</option>
+            <option value="1">超级管理员</option>
+        </select>
+        <button class="btn btn-primary" onclick="addUser()">新增用户</button>
+    </div>
+    <table>
+        <thead>
+        <tr><th>ID</th><th>用户名</th><th>角色</th><th>状态</th><th>创建时间</th><th>操作</th></tr>
+        </thead>
+        <tbody id="userTableBody"></tbody>
+    </table>
+</div>
+
+<script>
+    const BASE_URL = '/demo/superadmin/user';
+    loadUsers();
+
+    function loadUsers() {
+        fetch(BASE_URL + '/list', { credentials: 'same-origin' })
+            .then(r => r.json())
+            .then(data => {
+                if (!data.success) return showMsg(data.msg, false);
+                document.getElementById('userTableBody').innerHTML = data.userList.map(u => `
+                <tr>
+                    <td>${u.userId}</td>
+                    <td>${u.username}</td>
+                    <td><span class="badge ${u.roleName==='超级管理员'?'badge-admin':'badge-user'}">${u.roleName||'-'}</span></td>
+                    <td><span class="badge ${u.status==='禁用'?'badge-disabled':'badge-user'}">${u.status}</span></td>
+                    <td>${fmt(u.createTime)}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="changeRole(${u.userId},${u.roleId})">改角色</button>
+                        ${u.status==='正常'
+                    ?'<button class="btn btn-sm btn-danger" onclick="toggle(${u.userId},`disable`)">禁用</button>'
+                    :'<button class="btn btn-sm btn-primary" onclick="toggle(${u.userId},`enable`)">启用</button>'}
+                    </td></tr>`).join('');
+            });
+    }
+
+    function addUser() {
+        var u = document.getElementById('newUsername').value.trim();
+        var p = document.getElementById('newPassword').value;
+        var r = parseInt(document.getElementById('newRole').value);
+        if (!u||!p) return showMsg('用户名和密码不能为空', false);
+        fetch(BASE_URL+'/add', {
+            method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin',
+            body:JSON.stringify({username:u,password:p,roleId:r})
+        }).then(r=>r.json()).then(d=>{
+            showMsg(d.success?'新增成功':d.msg, d.success);
+            if(d.success){ document.getElementById('newUsername').value=''; document.getElementById('newPassword').value=''; loadUsers(); }
+        });
+    }
+
+    function toggle(id, action) {
+        fetch(BASE_URL+'/'+action+'?userId='+id, {method:'POST',credentials:'same-origin'})
+            .then(r=>r.json()).then(d=>{showMsg(d.success?'操作成功':d.msg,d.success);loadUsers();});
+    }
+
+    function changeRole(id, cur) {
+        var m={1:'超级管理员',2:'区域管理员',3:'普通用户'};
+        var nr=prompt('当前角色: '+m[cur]+'\n输入新角色ID (1/2/3):');
+        if(!nr||![1,2,3].includes(+nr)) return;
+        fetch(BASE_URL+'/change-role?userId='+id+'&roleId='+nr,{method:'POST',credentials:'same-origin'})
+            .then(r=>r.json()).then(d=>{showMsg(d.success?'角色已更新':d.msg,d.success);loadUsers();});
+    }
+
+    function logout(){ fetch('/demo/auth/logout',{method:'POST',credentials:'same-origin'}).then(()=>location.href='/login.html'); }
+    function showMsg(t,s){ var e=document.getElementById('msg'); e.textContent=t; e.className='msg '+(s?'msg-success':'msg-error'); setTimeout(()=>e.className='msg',3000); }
+    function fmt(t){ return t?new Date(t).toLocaleString('zh-CN'):'-'; }
+</script>
+</body>
+</html>

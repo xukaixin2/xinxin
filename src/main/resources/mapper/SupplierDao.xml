@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.demo.dao.SupplierDao">
+
+    <resultMap id="supplierMap" type="Supplier">
+        <id     property="supplierId"       column="supplier_id"/>
+        <result property="supplierName"     column="supplier_name"/>
+        <result property="supplierCode"     column="supplier_code"/>
+        <result property="supplierShortName" column="supplier_short_name"/>
+        <result property="contactPerson"    column="contact_person"/>
+        <result property="contactPhone"     column="contact_phone"/>
+        <result property="address"          column="address"/>
+        <result property="status"           column="status"/>
+        <result property="createTime"       column="create_time"/>
+        <result property="lastEditTime"     column="last_edit_time"/>
+    </resultMap>
+
+    <select id="queryAll" resultMap="supplierMap">
+        SELECT * FROM tb_supplier ORDER BY supplier_id DESC
+    </select>
+
+    <select id="queryById" resultMap="supplierMap">
+        SELECT * FROM tb_supplier WHERE supplier_id = #{id}
+    </select>
+
+    <select id="queryByKeyword" resultMap="supplierMap">
+        SELECT * FROM tb_supplier
+        WHERE supplier_name LIKE CONCAT('%', #{keyword}, '%')
+        OR supplier_code LIKE CONCAT('%', #{keyword}, '%')
+        OR supplier_short_name LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY supplier_id DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="supplierId">
+        INSERT INTO tb_supplier (supplier_name, supplier_code, supplier_short_name,
+        contact_person, contact_phone, address, status)
+        VALUES (#{supplierName}, #{supplierCode}, #{supplierShortName},
+        #{contactPerson}, #{contactPhone}, #{address}, COALESCE(#{status}, '正常'))
+    </insert>
+
+    <update id="update">
+        UPDATE tb_supplier SET
+        supplier_name   = #{supplierName},
+        supplier_code   = #{supplierCode},
+        supplier_short_name = #{supplierShortName},
+        contact_person  = #{contactPerson},
+        contact_phone   = #{contactPhone},
+        address         = #{address},
+        status          = #{status}
+        WHERE supplier_id = #{supplierId}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE tb_supplier SET status = #{status} WHERE supplier_id = #{id}
+    </update>
+</mapper>

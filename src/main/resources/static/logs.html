@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>操作日志</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            overflow-x: hidden; position: relative;
+        }
+        .wave-bg { position: fixed; bottom: 0; left: 0; width: 100%; z-index: 0; }
+        .wave-bg svg { display: block; }
+        .particle {
+            position: fixed; border-radius: 50%; background: rgba(255,255,255,0.04);
+            animation: float 14s infinite ease-in-out; z-index: 0;
+        }
+        @keyframes float {
+            0%,100%{transform:translateY(0) translateX(0) scale(1)}
+            33%{transform:translateY(-80px) translateX(40px) scale(1.4)}
+            66%{transform:translateY(-40px) translateX(-30px) scale(0.7)}
+        }
+        .container { max-width: 1100px; margin:0 auto; padding:30px 20px; position:relative; z-index:1; }
+        .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:30px; color:#e0e0e0; }
+        .header h2 { font-weight:300; font-size:26px; letter-spacing:3px; }
+        .header nav a { color:#90caf9; text-decoration:none; font-size:13px; margin-left:20px; opacity:0.7; transition:opacity 0.3s; }
+        .header nav a:hover { opacity:1; }
+        .form-row { display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap; align-items:center; }
+        .form-row input {
+            padding:12px 16px; background:rgba(255,255,255,0.05);
+            border:1px solid rgba(255,255,255,0.1); border-radius:10px;
+            color:#e0e0e0; font-size:14px; outline:none;
+            backdrop-filter:blur(6px); transition:border-color 0.3s;
+        }
+        .form-row input::placeholder{color:rgba(255,255,255,0.3)}
+        .form-row input:focus{border-color:#64b5f6}
+        .btn{
+            padding:12px 24px; border:none; border-radius:10px;
+            font-size:14px; cursor:pointer; transition:all 0.3s;
+            backdrop-filter:blur(6px); letter-spacing:1px;
+        }
+        .btn-primary{background:rgba(100,181,246,0.15);border:1px solid rgba(100,181,246,0.3);color:#64b5f6}
+        .btn-primary:hover{background:rgba(100,181,246,0.25);border-color:#64b5f6}
+        .btn-warn{background:rgba(255,183,77,0.15);border:1px solid rgba(255,183,77,0.3);color:#ffb74d}
+        .btn-warn:hover{background:rgba(255,183,77,0.25);border-color:#ffb74d}
+        table{
+            width:100%; border-collapse:separate; border-spacing:0;
+            background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.05);
+            border-radius:14px; overflow:hidden; backdrop-filter:blur(8px);
+        }
+        th,td{padding:12px 16px;text-align:left;font-size:13px}
+        th{background:rgba(255,255,255,0.04);color:#90caf9;font-weight:400;letter-spacing:1px}
+        td{color:#b0bec5;border-top:1px solid rgba(255,255,255,0.03)}
+        .badge{padding:3px 12px;border-radius:20px;font-size:11px;letter-spacing:1px}
+        .badge-success{background:rgba(129,199,132,0.15);color:#81c784;border:1px solid rgba(129,199,132,0.25)}
+        .badge-fail{background:rgba(239,83,80,0.15);color:#ef5350;border:1px solid rgba(239,83,80,0.25)}
+        .msg{padding:12px 20px;border-radius:10px;margin-bottom:18px;font-size:13px;display:none;backdrop-filter:blur(6px)}
+        .msg-success{background:rgba(129,199,132,0.1);color:#81c784;border:1px solid rgba(129,199,132,0.2);display:block}
+        .msg-error{background:rgba(239,83,80,0.1);color:#ef5350;border:1px solid rgba(239,83,80,0.2);display:block}
+        .stat{color:#78909c;font-size:13px;margin-left:16px}
+    </style>
+</head>
+<body>
+<div class="particle" style="width:100px;height:100px;top:15%;left:8%;animation-delay:0s"></div>
+<div class="particle" style="width:160px;height:160px;top:55%;left:75%;animation-delay:4s"></div>
+<div class="particle" style="width:70px;height:70px;top:80%;left:30%;animation-delay:8s"></div>
+<div class="particle" style="width:90px;height:90px;top:25%;left:60%;animation-delay:11s"></div>
+<div class="wave-bg">
+    <svg preserveAspectRatio="none" viewBox="0 0 1440 480">
+        <defs>
+            <linearGradient id="w2" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="rgba(100,181,246,0.06)"/>
+                <stop offset="100%" stop-color="rgba(26,35,126,0.12)"/>
+            </linearGradient>
+        </defs>
+        <path d="M0,200 C300,100 600,350 900,200 C1200,50 1500,300 1800,200 L1800,480 L0,480 Z" fill="url(#w2)">
+            <animate attributeName="d" dur="10s" repeatCount="indefinite"
+                     values="M0,200 C300,100 600,350 900,200 C1200,50 1500,300 1800,200 L1800,480 L0,480 Z;
+                            M0,150 C300,320 600,80 900,250 C1200,380 1500,120 1800,150 L1800,480 L0,480 Z;
+                            M0,200 C300,100 600,350 900,200 C1200,50 1500,300 1800,200 L1800,480 L0,480 Z"/>
+        </path>
+        <path d="M0,300 C350,200 700,420 1050,300 C1400,180 1750,400 2100,300 L2100,480 L0,480 Z" fill="rgba(100,181,246,0.04)">
+            <animate attributeName="d" dur="14s" repeatCount="indefinite"
+                     values="M0,300 C350,200 700,420 1050,300 C1400,180 1750,400 2100,300 L2100,480 L0,480 Z;
+                            M0,260 C350,400 700,150 1050,340 C1400,450 1750,200 2100,260 L2100,480 L0,480 Z;
+                            M0,300 C350,200 700,420 1050,300 C1400,180 1750,400 2100,300 L2100,480 L0,480 Z"/>
+        </path>
+    </svg>
+</div>
+
+<div class="container">
+    <div class="header">
+        <h2>操作日志<span class="stat" id="logCount"></span></h2>
+        <nav>
+            <a href="/area.html">← 返回首页</a>
+            <a href="/user.html">用户管理</a>
+            <a href="#" onclick="logout()">退出登录</a>
+        </nav>
+    </div>
+    <div class="msg" id="msg"></div>
+    <div class="form-row">
+        <input id="searchUsername" placeholder="操作人筛选" type="text">
+        <input id="searchStart" type="date">
+        <input id="searchEnd" type="date">
+        <button class="btn btn-primary" onclick="search()">查询</button>
+        <button class="btn" onclick="loadLogs()" style="background:rgba(255,255,255,0.08);color:#b0bec5;">显示全部</button>
+        <button class="btn btn-warn" onclick="cleanLogs()">清理30天前</button>
+    </div>
+    <table>
+        <thead>
+        <tr><th>时间</th><th>操作人</th><th>模块</th><th>操作</th><th>目标</th><th>耗时</th><th>结果</th></tr>
+        </thead>
+        <tbody id="logTableBody"></tbody>
+    </table>
+</div>
+
+<script>
+    const BASE_URL = '/demo/superadmin/user';
+    loadLogs();
+
+    function loadLogs() {
+        fetch(BASE_URL+'/logs',{credentials:'same-origin'})
+            .then(r=>r.json()).then(d=>{
+            if(!d.success) return showMsg(d.msg,false);
+            render(d.logList||d.list||[]);
+        });
+    }
+
+    function search() {
+        var u=document.getElementById('searchUsername').value.trim();
+        var s=document.getElementById('searchStart').value;
+        var e=document.getElementById('searchEnd').value;
+        var url=BASE_URL+'/logs?';
+        if(u) url+='username='+encodeURIComponent(u)+'&';
+        if(s) url+='start='+s+' 00:00:00&';
+        if(e) url+='end='+e+' 23:59:59&';
+        fetch(url,{credentials:'same-origin'}).then(r=>r.json()).then(d=>{
+            if(!d.success) return showMsg(d.msg,false);
+            render(d.logList||d.list||[]);
+        });
+    }
+
+    function render(list) {
+        document.getElementById('logCount').textContent = '共 '+list.length+' 条';
+        document.getElementById('logTableBody').innerHTML = list.map(l=>`
+        <tr>
+            <td>${fmt(l.createTime)}</td><td>${l.username}</td>
+            <td>${l.module}</td><td>${l.operation}</td>
+            <td>${l.targetDesc||'-'}</td>
+            <td>${l.duration?l.duration+'ms':'-'}</td>
+            <td><span class="badge ${l.status==='成功'?'badge-success':'badge-fail'}">${l.status}</span></td>
+        </tr>`).join('');
+    }
+
+    function cleanLogs() {
+        if(!confirm('确定清理30天前的日志？不可恢复。')) return;
+        var d=new Date(); d.setDate(d.getDate()-30);
+        fetch(BASE_URL+'/clean-logs?beforeDate='+d.toISOString().split('T')[0],{method:'POST',credentials:'same-origin'})
+            .then(r=>r.json()).then(d=>{showMsg(d.success?'清理完成':d.msg,d.success);loadLogs();});
+    }
+
+    function logout(){fetch('/demo/auth/logout',{method:'POST',credentials:'same-origin'}).then(()=>location.href='/login.html')}
+    function showMsg(t,s){var e=document.getElementById('msg');e.textContent=t;e.className='msg '+(s?'msg-success':'msg-error');setTimeout(()=>e.className='msg',3000)}
+    function fmt(t){return t?new Date(t).toLocaleString('zh-CN'):'-'}
+</script>
+</body>
+</html>

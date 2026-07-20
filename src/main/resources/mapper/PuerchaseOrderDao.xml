@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.demo.dao.PurchaseOrderDao">
+
+    <resultMap id="orderMap" type="PurchaseOrder">
+        <id     property="orderId"       column="order_id"/>
+        <result property="orderNo"       column="order_no"/>
+        <result property="supplierId"    column="supplier_id"/>
+        <result property="shopId"        column="shop_id"/>
+        <result property="orderDate"     column="order_date"/>
+        <result property="totalAmount"   column="total_amount"/>
+        <result property="status"        column="status"/>
+        <result property="remark"        column="remark"/>
+        <result property="createBy"      column="create_by"/>
+        <result property="createTime"    column="create_time"/>
+        <result property="lastEditTime"  column="last_edit_time"/>
+        <result property="supplierName"  column="supplier_name"/>
+        <result property="shopName"      column="shop_name"/>
+    </resultMap>
+
+    <resultMap id="itemMap" type="PurchaseOrderItem">
+        <id     property="detailId"   column="detail_id"/>
+        <result property="orderId"    column="order_id"/>
+        <result property="itemId"     column="item_id"/>
+        <result property="quantity"   column="quantity"/>
+        <result property="unitPrice"  column="unit_price"/>
+        <result property="amount"     column="amount"/>
+        <result property="sort"       column="sort"/>
+        <result property="itemName"   column="item_name"/>
+    </resultMap>
+
+    <select id="queryAll" resultMap="orderMap">
+        SELECT o.*, s.supplier_name, sh.shop_name
+        FROM tb_purchase_order o
+        LEFT JOIN tb_supplier s  ON o.supplier_id = s.supplier_id
+        LEFT JOIN tb_shop sh     ON o.shop_id = sh.shop_id
+        ORDER BY o.order_id DESC
+    </select>
+
+    <select id="queryById" resultMap="orderMap">
+        SELECT o.*, s.supplier_name, sh.shop_name
+        FROM tb_purchase_order o
+        LEFT JOIN tb_supplier s  ON o.supplier_id = s.supplier_id
+        LEFT JOIN tb_shop sh     ON o.shop_id = sh.shop_id
+        WHERE o.order_id = #{orderId}
+    </select>
+
+    <select id="queryItemsByOrderId" resultMap="itemMap">
+        SELECT poi.*, i.item_name
+        FROM tb_purchase_order_item poi
+        LEFT JOIN tb_item i ON poi.item_id = i.id
+        WHERE poi.order_id = #{orderId}
+        ORDER BY poi.sort
+    </select>
+
+    <insert id="insertOrder" useGeneratedKeys="true" keyProperty="orderId">
+        INSERT INTO tb_purchase_order (order_no, supplier_id, shop_id, order_date,
+        total_amount, status, remark, create_by)
+        VALUES (#{orderNo}, #{supplierId}, #{shopId}, #{orderDate},
+        #{totalAmount}, #{status}, #{remark}, #{createBy})
+    </insert>
+
+    <update id="updateOrder">
+        UPDATE tb_purchase_order SET
+        supplier_id  = #{supplierId},
+        shop_id      = #{shopId},
+        order_date   = #{orderDate},
+        total_amount = #{totalAmount},
+        remark       = #{remark}
+        WHERE order_id = #{orderId}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE tb_purchase_order SET status = #{status} WHERE order_id = #{orderId}
+    </update>
+
+    <insert id="insertItems">
+        INSERT INTO tb_purchase_order_item (order_id, item_id, quantity, unit_price, amount, sort)
+        VALUES
+        <foreach collection="items" item="it" separator=",">
+            (#{orderId}, #{it.itemId}, #{it.quantity}, #{it.unitPrice}, #{it.amount}, #{it.sort})
+        </foreach>
+    </insert>
+
+    <delete id="deleteItemsByOrderId">
+        DELETE FROM tb_purchase_order_item WHERE order_id = #{orderId}
+    </delete>
+</mapper>
